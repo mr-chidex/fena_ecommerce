@@ -1,8 +1,3 @@
-import { createApp } from "./app.js";
-import { env } from "./env.js";
+import { startServer } from "./server.js";
 
-const app = createApp();
-
-app.listen(env.PORT, () => {
-  console.log(`Backend listening on http://localhost:${env.PORT}`);
-});
+void startServer();
