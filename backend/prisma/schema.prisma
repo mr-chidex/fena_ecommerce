@@ -7,7 +7,164 @@ datasource db {
   provider = "postgresql"
 }
 
-model Placeholder {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
+enum DeliveryCountry {
+  GB
+  IE
+}
+
+enum OrderCurrency {
+  GBP
+  EUR
+}
+
+enum ProductCategory {
+  furniture
+  electronics
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  refunded
+}
+
+enum PaymentStatus {
+  unpaid
+  failed
+  paid
+  expired
+  refunded
+}
+
+enum PaymentAttemptOutcome {
+  succeeded
+  failed
+}
+
+enum OutboxEventType {
+  order_confirmation_email
+}
+
+enum OutboxEventStatus {
+  pending
+  processing
+  sent
+  failed
+}
+
+model Customer {
+  id                   String           @id @default(cuid())
+  name                 String
+  email                String           @unique
+  deliveryCountry      DeliveryCountry
+  orderCurrency        OrderCurrency
+  completedOrdersCount Int              @default(0)
+  abandonedOrdersCount Int              @default(0)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  discountCoupons      DiscountCoupon[]
+  orders               Order[]
+}
+
+model DiscountCoupon {
+  id                 String           @id @default(cuid())
+  customerId         String
+  customer           Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  code               String
+  expired            Boolean          @default(false)
+  discountPercentage Int
+  category           ProductCategory?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([customerId, code])
+}
+
+model Product {
+  id                         String           @id @default(cuid())
+  name                       String
+  shortDescription           String
+  inStock                    Int
+  allowSellingWhenOutOfStock Boolean          @default(false)
+  category                   ProductCategory?
+  gbpMinor                   Int?
+  eurMinor                   Int?
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  orderItems                 OrderItem[]
+}
+
+model Order {
+  id                 String           @id @default(cuid())
+  customerId         String
+  customer           Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orderStatus        OrderStatus      @default(pending)
+  paymentStatus      PaymentStatus    @default(unpaid)
+  deliveryCountry    DeliveryCountry
+  currency           OrderCurrency
+  vatRateBasisPoints Int
+  couponCode         String?
+  discountPercentage Int              @default(0)
+  discountCategory   ProductCategory?
+  subtotalMinor      Int
+  discountMinor      Int
+  vatMinor           Int
+  totalMinor         Int
+  expiresAt          DateTime
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  paidAt             DateTime?
+  refundedAt         DateTime?
+  items              OrderItem[]
+  paymentAttempts    PaymentAttempt[]
+  outboxEvents       OutboxEvent[]
+
+  @@index([customerId, createdAt])
+  @@index([paymentStatus, expiresAt])
+}
+
+model OrderItem {
+  id                String           @id @default(cuid())
+  orderId           String
+  order             Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productName       String
+  category          ProductCategory?
+  quantity          Int
+  unitPriceMinor    Int
+  lineSubtotalMinor Int
+  discountMinor     Int
+  vatMinor          Int
+  lineTotalMinor    Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model PaymentAttempt {
+  id          String                @id @default(cuid())
+  orderId     String
+  order       Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  outcome     PaymentAttemptOutcome
+  amountMinor Int
+  createdAt   DateTime              @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OutboxEvent {
+  id          String            @id @default(cuid())
+  orderId     String?
+  order       Order?            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type        OutboxEventType
+  payload     Json
+  status      OutboxEventStatus @default(pending)
+  attempts    Int               @default(0)
+  availableAt DateTime          @default(now())
+  lastError   String?
+  createdAt   DateTime          @default(now())
+  processedAt DateTime?
+
+  @@index([status, availableAt])
 }
