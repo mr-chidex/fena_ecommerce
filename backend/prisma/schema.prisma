@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  extensions = [citext]
 }
 
 enum DeliveryCountry {
@@ -55,7 +57,7 @@ enum OutboxEventStatus {
 model Customer {
   id                   String           @id @default(cuid())
   name                 String
-  email                String           @unique
+  email                String           @unique @db.Citext
   deliveryCountry      DeliveryCountry
   orderCurrency        OrderCurrency
   completedOrdersCount Int              @default(0)
