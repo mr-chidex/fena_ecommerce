@@ -61,6 +61,8 @@ npm run db:migrate
 npm run db:seed
 ```
 
+`db:migrate` and `db:seed` both run `prisma generate` first so the gitignored client under `backend/src/generated/prisma` exists before migrations or seed import it. You can also run generate alone with `npm run db:generate`.
+
 - Migrations live under `backend/prisma/migrations`.
 - Seed data is generated idempotently by `backend/prisma/seed.ts` (customers, coupons, products). No external seed file was provided with the brief.
 
