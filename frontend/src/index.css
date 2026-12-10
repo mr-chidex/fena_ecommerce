@@ -1,7 +1,27 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --surface: #ffffff;
+  --wash: #f8fafc;
+}
+
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
+  min-width: 320px;
+  background: var(--wash);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }

@@ -10,8 +10,6 @@ export function createWorkers(): IntervalWorker[] {
       intervalMs: env.OUTBOX_WORKER_INTERVAL_MS,
       maxAttempts: env.OUTBOX_MAX_ATTEMPTS,
       baseBackoffMs: env.OUTBOX_BASE_BACKOFF_MS,
-      failureRate: env.OUTBOX_EMAIL_FAILURE_RATE,
-      forceFail: env.OUTBOX_EMAIL_FORCE_FAIL,
     }),
   ];
 }

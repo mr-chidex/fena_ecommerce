@@ -1,5 +1,6 @@
 import { getPrisma } from "../db.js";
 import { env } from "../env.js";
+import { getRuntimeSettings } from "../runtime-settings.js";
 import { createIntervalWorker, type IntervalWorker } from "./interval-worker.js";
 
 const BATCH_SIZE = 25;
@@ -8,15 +9,23 @@ export type OutboxEmailWorkerOptions = {
   intervalMs: number;
   maxAttempts: number;
   baseBackoffMs: number;
-  failureRate: number;
-  forceFail: boolean;
+  failureRate?: number;
+  forceFail?: boolean;
 };
 
 export function createOutboxEmailWorker(options: OutboxEmailWorkerOptions): IntervalWorker {
   return createIntervalWorker({
     name: "OutboxEmailWorker",
     intervalMs: options.intervalMs,
-    tick: () => processOutboxEmails(options),
+    tick: () => {
+      const runtime = getRuntimeSettings();
+      return processOutboxEmails({
+        maxAttempts: options.maxAttempts,
+        baseBackoffMs: options.baseBackoffMs,
+        failureRate: options.failureRate ?? runtime.emailFailureRate,
+        forceFail: options.forceFail ?? runtime.emailForceFail,
+      });
+    },
   });
 }
 
@@ -43,7 +52,12 @@ export function shouldSimulateEmailFailure(options: {
 }
 
 export async function processOutboxEmails(
-  options: Pick<OutboxEmailWorkerOptions, "maxAttempts" | "baseBackoffMs" | "failureRate" | "forceFail">,
+  options: {
+    maxAttempts: number;
+    baseBackoffMs: number;
+    failureRate: number;
+    forceFail: boolean;
+  },
   now = new Date(),
 ) {
   const prisma = getPrisma();
@@ -65,7 +79,12 @@ export async function processOutboxEmails(
 
 async function processOne(
   eventId: string,
-  options: Pick<OutboxEmailWorkerOptions, "maxAttempts" | "baseBackoffMs" | "failureRate" | "forceFail">,
+  options: {
+    maxAttempts: number;
+    baseBackoffMs: number;
+    failureRate: number;
+    forceFail: boolean;
+  },
   now: Date,
 ) {
   const prisma = getPrisma();
