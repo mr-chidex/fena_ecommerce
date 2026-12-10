@@ -39,4 +39,10 @@ coverage/
 .idea/
 *.swp
 
-docs/
+# Assessment deliverables tracked in docs/
+docs/*
+!docs/setup.md
+!docs/architecture.md
+!docs/decisions-assumptions.md
+!docs/production-readiness.md
+!docs/ai-assisted-development.md
