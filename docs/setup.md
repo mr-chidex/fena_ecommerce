@@ -1,19 +1,25 @@
 # 8.2 Setup Instructions
 
-Local setup uses **host PostgreSQL**. Node.js **22+** is required.
+Node.js **22+** is required. The app needs a reachable PostgreSQL instance via `DATABASE_URL` (local host Postgres, or any hosted Postgres URL — Prisma Console / Prisma Postgres, Neon, Supabase, etc.). No Docker is required for local development.
 
 ## Prerequisites
 
 - Node.js `>= 22` and npm
-- PostgreSQL running locally (Homebrew, Postgres.app, or the official installer)
+- A PostgreSQL database you can connect to (local install **or** a cloud/provider URL)
 
-Create an empty database:
+### Local Postgres (optional path)
+
+If using a machine-local server (Homebrew, Postgres.app, or the official installer), create an empty database:
 
 ```bash
 createdb fena_ecommerce
 ```
 
 If your Postgres role is not your OS username, adjust the connection string accordingly.
+
+### Hosted / Prisma Console
+
+Skip `createdb` if the database already exists in the provider. Copy the connection string from Prisma Console (or Neon, Supabase, etc.) and use it as `DATABASE_URL` in `.env`.
 
 ## Environment
 
@@ -23,7 +29,9 @@ From the repository root:
 cp .env.example .env
 ```
 
-Edit `.env` so `DATABASE_URL` matches your local Postgres user and database. Example shape (no secrets committed):
+**Required:** replace the placeholder `DATABASE_URL` with a connection string that actually reaches your database. Migrate and seed will fail with Prisma `P1001` / `ECONNREFUSED` if Postgres is down or the URL is wrong (for example still using `USER@localhost:5432` while nothing is listening).
+
+Example local shape (no secrets committed):
 
 ```env
 DATABASE_URL="postgresql://USER@localhost:5432/fena_ecommerce?schema=public"
@@ -43,7 +51,7 @@ OUTBOX_EMAIL_ENABLED=true
 
 | Variable                    | Purpose                                                                       |
 | --------------------------- | ----------------------------------------------------------------------------- |
-| `DATABASE_URL`              | Postgres connection string for Prisma                                         |
+| `DATABASE_URL`              | **Required.** Reachable Postgres URL for Prisma (local or any provider)       |
 | `PORT`                      | Backend HTTP port (default `3001`)                                            |
 | `CORS_ORIGIN`               | Allowed browser origin for the Vite app                                       |
 | `VITE_API_URL`              | Frontend API base URL                                                         |

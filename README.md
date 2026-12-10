@@ -4,29 +4,34 @@ E-commerce **Orders** feature on a Node.js / TypeScript / React stack with local
 
 ## Documentation map (deliverables 8.2–8.7)
 
-| Section | Topic | Doc |
-| --- | --- | --- |
-| 8.2 | Setup instructions | [docs/setup.md](docs/setup.md) |
-| 8.3 | Architecture diagram & local vs production | [docs/architecture.md](docs/architecture.md) |
-| 8.4 | Decisions, assumptions, limitations | [docs/decisions-assumptions.md](docs/decisions-assumptions.md) |
-| 8.5 | Automated tests | `npm test -w backend` — `backend/tests/*`, `backend/src/domain/domain.test.ts` |
-| 8.6 | Production readiness | [docs/production-readiness.md](docs/production-readiness.md) |
-| 8.7 | AI-assisted development | [docs/ai-assisted-development.md](docs/ai-assisted-development.md) |
+| Section | Topic                                      | Doc                                                                            |
+| ------- | ------------------------------------------ | ------------------------------------------------------------------------------ |
+| 8.2     | Setup instructions                         | [docs/setup.md](docs/setup.md)                                                 |
+| 8.3     | Architecture diagram & local vs production | [docs/architecture.md](docs/architecture.md)                                   |
+| 8.4     | Decisions, assumptions, limitations        | [docs/decisions-assumptions.md](docs/decisions-assumptions.md)                 |
+| 8.5     | Automated tests                            | `npm test -w backend` — `backend/tests/*`, `backend/src/domain/domain.test.ts` |
+| 8.6     | Production readiness                       | [docs/production-readiness.md](docs/production-readiness.md)                   |
+| 8.7     | AI-assisted development                    | [docs/ai-assisted-development.md](docs/ai-assisted-development.md)             |
 
 ---
 
 ## 8.2 Setup instructions
 
-**Requirements:** Node.js `>= 22`, npm, PostgreSQL on the host machine (no Docker).
+**Requirements:** Node.js `>= 22`, npm, and a reachable PostgreSQL database (no Docker required locally).
+
+`DATABASE_URL` must be a real, working Postgres connection string before `db:migrate` / `db:seed`. Leaving the `.env.example` placeholder (`USER@localhost…`) unchanged, or pointing at a DB that is not running, produces Prisma `P1001` / `ECONNREFUSED` errors.
+
+Any valid Postgres URL works: local Postgres, Prisma Console / Prisma Postgres, Neon, Supabase, RDS, etc. Paste the provider’s connection string into `.env` as `DATABASE_URL`.
 
 ```bash
-# 1. Create DB
+# 1. Create DB (local only — skip if using a hosted URL)
 createdb fena_ecommerce
 
 # 2. Env
 cp .env.example .env
-# Set DATABASE_URL to your local role, e.g.
+# Required: set DATABASE_URL to a reachable Postgres URL, e.g.
 # postgresql://USER@localhost:5432/fena_ecommerce?schema=public
+# or the connection string from Prisma Console / your cloud provider
 
 # 3. Install, migrate, seed
 npm install
@@ -91,12 +96,12 @@ flowchart TB
   Queue --> MailProvider
 ```
 
-| Local (this repo) | Production-oriented |
-| --- | --- |
-| One Express process + in-process interval workers | Multiple API instances; dedicated worker services |
-| Host Postgres | Managed Postgres + pooling/backups |
+| Local (this repo)                                  | Production-oriented                                        |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| One Express process + in-process interval workers  | Multiple API instances; dedicated worker services          |
+| Host Postgres                                      | Managed Postgres + pooling/backups                         |
 | Simulated pay + email (outbox still durable in DB) | Real PSP + email provider; queue optional in front of send |
-| UI customer picker (no auth) | AuthN/AuthZ; server-enforced customer scope |
+| UI customer picker (no auth)                       | AuthN/AuthZ; server-enforced customer scope                |
 
 Implemented locally: order API, domain pricing/state, Prisma migrations/seed, expiry + outbox workers with claim/retry, React demo UI.  
 Simulated: payment outcomes, email delivery failures.  
@@ -122,12 +127,12 @@ Details: [docs/decisions-assumptions.md](docs/decisions-assumptions.md).
 npm test -w backend
 ```
 
-| Area | Location |
-| --- | --- |
-| Pricing & order-state domain | `backend/src/domain/domain.test.ts` |
-| Order API (create/pay/refund/expiry/races) | `backend/tests/orders.api.test.ts` |
-| Expiry & outbox workers | `backend/tests/workers.test.ts` |
-| Pricing helpers | `backend/tests/pricing.test.ts` |
+| Area                                       | Location                            |
+| ------------------------------------------ | ----------------------------------- |
+| Pricing & order-state domain               | `backend/src/domain/domain.test.ts` |
+| Order API (create/pay/refund/expiry/races) | `backend/tests/orders.api.test.ts`  |
+| Expiry & outbox workers                    | `backend/tests/workers.test.ts`     |
+| Pricing helpers                            | `backend/tests/pricing.test.ts`     |
 
 ---
 
