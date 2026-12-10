@@ -7,7 +7,7 @@ type Props = {
   isLoading: boolean;
 };
 
-export function CustomerSelector({ customers, isLoading }: Props) {
+export const CustomerSelector = ({ customers, isLoading }: Props) => {
   const selectedCustomerId = useSession((state) => state.selectedCustomerId);
   const selectCustomer = useSession((state) => state.selectCustomer);
 
@@ -50,9 +50,9 @@ export function CustomerSelector({ customers, isLoading }: Props) {
       </div>
     </Panel>
   );
-}
+};
 
-function Meta({
+const Meta = ({
   label,
   value,
   selected,
@@ -60,11 +60,9 @@ function Meta({
   label: string;
   value: string;
   selected: boolean;
-}) {
-  return (
-    <div>
-      <dt className={selected ? "text-white/55" : "text-muted"}>{label}</dt>
-      <dd className="mt-0.5 font-medium">{value}</dd>
-    </div>
-  );
-}
+}) => (
+  <div>
+    <dt className={selected ? "text-white/55" : "text-muted"}>{label}</dt>
+    <dd className="mt-0.5 font-medium">{value}</dd>
+  </div>
+);

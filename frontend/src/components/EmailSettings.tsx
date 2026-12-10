@@ -5,7 +5,7 @@ import { getApiUrl } from "../lib/api";
 import { useSession } from "../stores/session";
 import { FieldLabel, Panel, SectionTitle } from "./ui";
 
-export function EmailSettings() {
+export const EmailSettings = () => {
   useSettings();
   const emailForceFail = useSession((state) => state.emailForceFail);
   const emailFailureRate = useSession((state) => state.emailFailureRate);
@@ -14,7 +14,7 @@ export function EmailSettings() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  async function save(next: { emailForceFail?: boolean; emailFailureRate?: number }) {
+  const save = async (next: { emailForceFail?: boolean; emailFailureRate?: number }) => {
     setBusy(true);
     setMessage(null);
     try {
@@ -34,7 +34,7 @@ export function EmailSettings() {
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
     <Panel>
@@ -76,4 +76,4 @@ export function EmailSettings() {
       {message ? <p className="mt-3 text-sm text-muted">{message}</p> : null}
     </Panel>
   );
-}
+};

@@ -8,7 +8,7 @@ import { useCustomers, useProducts } from "./hooks/useCatalog";
 import { useOrders } from "./hooks/useOrders";
 import { useSession } from "./stores/session";
 
-export function App() {
+export const App = () => {
   const { data: customers = [], isLoading: customersLoading } = useCustomers();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: orders = [], isLoading: ordersLoading } = useOrders();
@@ -46,4 +46,4 @@ export function App() {
       </main>
     </div>
   );
-}
+};

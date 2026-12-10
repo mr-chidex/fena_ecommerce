@@ -13,7 +13,7 @@ type Props = {
   products: Product[];
 };
 
-export function OrderBuilder({ customer, products }: Props) {
+export const OrderBuilder = ({ customer, products }: Props) => {
   const quantities = useCart((state) => state.quantities);
   const clearCart = useCart((state) => state.clear);
   const selectedCouponCode = useSession((state) => state.selectedCouponCode);
@@ -40,7 +40,7 @@ export function OrderBuilder({ customer, products }: Props) {
         })
       : null;
 
-  async function createOrder() {
+  const createOrder = async () => {
     if (!customer || items.length === 0) {
       return;
     }
@@ -70,7 +70,7 @@ export function OrderBuilder({ customer, products }: Props) {
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
     <Panel>
@@ -144,15 +144,19 @@ export function OrderBuilder({ customer, products }: Props) {
       {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
     </Panel>
   );
-}
+};
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div
-      className={`flex justify-between gap-3 ${strong ? "text-base font-semibold text-ink" : "text-muted"}`}
-    >
-      <span>{label}</span>
-      <span className="tabular-nums">{value}</span>
-    </div>
-  );
-}
+const Row = ({
+  label,
+  value,
+  strong = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+}) => (
+  <div className={`flex justify-between gap-3 ${strong ? "text-base font-semibold text-ink" : "text-muted"}`}>
+    <span>{label}</span>
+    <span className="tabular-nums">{value}</span>
+  </div>
+);

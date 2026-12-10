@@ -1,43 +1,39 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export function Panel({
+export const Panel = ({
   children,
   className = "",
 }: {
   children: ReactNode;
   className?: string;
-}) {
-  return (
-    <section
-      className={`rise-in rounded-2xl border border-line/80 bg-surface/95 p-4 shadow-[0_10px_30px_rgba(20,33,43,0.04)] sm:p-5 ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
+}) => (
+  <section
+    className={`rise-in rounded-2xl border border-line/80 bg-surface/95 p-4 shadow-[0_10px_30px_rgba(20,33,43,0.04)] sm:p-5 ${className}`}
+  >
+    {children}
+  </section>
+);
 
-export function SectionTitle({
+export const SectionTitle = ({
   title,
   description,
 }: {
   title: string;
   description: string;
-}) {
-  return (
-    <div className="mb-4">
-      <h2 className="text-lg font-semibold tracking-tight text-ink">{title}</h2>
-      <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
-    </div>
-  );
-}
+}) => (
+  <div className="mb-4">
+    <h2 className="text-lg font-semibold tracking-tight text-ink">{title}</h2>
+    <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
+  </div>
+);
 
-export function StatusPill({
+export const StatusPill = ({
   tone = "neutral",
   children,
 }: {
   tone?: "neutral" | "good" | "warn" | "bad";
   children: ReactNode;
-}) {
+}) => {
   const tones = {
     neutral: "bg-wash text-ink ring-line",
     good: "bg-accent-soft text-accent ring-accent/20",
@@ -52,18 +48,18 @@ export function StatusPill({
       {children}
     </span>
   );
-}
+};
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "success";
 };
 
-export function Button({
+export const Button = ({
   variant = "primary",
   className = "",
   children,
   ...props
-}: ButtonProps) {
+}: ButtonProps) => {
   const variants = {
     primary: "bg-ink text-white hover:bg-ink/90",
     secondary: "border border-line bg-surface text-ink hover:border-ink/30 hover:bg-wash",
@@ -81,8 +77,8 @@ export function Button({
       {children}
     </button>
   );
-}
+};
 
-export function FieldLabel({ children }: { children: ReactNode }) {
-  return <span className="text-sm font-medium text-ink">{children}</span>;
-}
+export const FieldLabel = ({ children }: { children: ReactNode }) => (
+  <span className="text-sm font-medium text-ink">{children}</span>
+);

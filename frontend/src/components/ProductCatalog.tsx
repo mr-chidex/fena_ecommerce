@@ -9,7 +9,7 @@ type Props = {
   isLoading: boolean;
 };
 
-export function ProductCatalog({ products, customer, isLoading }: Props) {
+export const ProductCatalog = ({ products, customer, isLoading }: Props) => {
   const quantities = useCart((state) => state.quantities);
   const setQuantity = useCart((state) => state.setQuantity);
   const currency = customer?.orderCurrency ?? "GBP";
@@ -80,4 +80,4 @@ export function ProductCatalog({ products, customer, isLoading }: Props) {
       </ul>
     </Panel>
   );
-}
+};

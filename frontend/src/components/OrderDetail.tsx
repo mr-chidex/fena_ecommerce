@@ -12,7 +12,7 @@ type Props = {
   orderId: string | null;
 };
 
-export function OrderDetail({ orderId }: Props) {
+export const OrderDetail = ({ orderId }: Props) => {
   const { data: order, error, isLoading, mutate: mutateOrder } = useOrder(orderId);
   const now = useNow();
   const [busy, setBusy] = useState<"pay-success" | "pay-failure" | "refund" | null>(null);
@@ -49,7 +49,7 @@ export function OrderDetail({ orderId }: Props) {
   const canRefund = current.orderStatus === "confirmed" && current.paymentStatus === "paid";
   const countdown = awaitingPayment ? formatCountdown(current.expiresAt, now) : null;
 
-  async function pay(outcome: "SUCCESS" | "FAILURE") {
+  const pay = async (outcome: "SUCCESS" | "FAILURE") => {
     setBusy(outcome === "SUCCESS" ? "pay-success" : "pay-failure");
     setMessage(null);
     try {
@@ -71,9 +71,9 @@ export function OrderDetail({ orderId }: Props) {
     } finally {
       setBusy(null);
     }
-  }
+  };
 
-  async function refund() {
+  const refund = async () => {
     setBusy("refund");
     setMessage(null);
     try {
@@ -89,7 +89,7 @@ export function OrderDetail({ orderId }: Props) {
     } finally {
       setBusy(null);
     }
-  }
+  };
 
   return (
     <Panel>
@@ -198,36 +198,32 @@ export function OrderDetail({ orderId }: Props) {
       {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
     </Panel>
   );
-}
+};
 
-function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="mt-5">
-      <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      <div className="mt-2 text-sm text-ink/80">{children}</div>
-    </div>
-  );
-}
+const DetailBlock = ({ title, children }: { title: string; children: ReactNode }) => (
+  <div className="mt-5">
+    <h3 className="text-sm font-semibold text-ink">{title}</h3>
+    <div className="mt-2 text-sm text-ink/80">{children}</div>
+  </div>
+);
 
-function Item({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-muted">{label}</dt>
-      <dd className="mt-0.5 break-all font-medium text-ink">{value}</dd>
-    </div>
-  );
-}
+const Item = ({ label, value }: { label: string; value: string }) => (
+  <div>
+    <dt className="text-muted">{label}</dt>
+    <dd className="mt-0.5 break-all font-medium text-ink">{value}</dd>
+  </div>
+);
 
-function paymentTone(status: Order["paymentStatus"]) {
+const paymentTone = (status: Order["paymentStatus"]) => {
   if (status === "paid") return "good" as const;
   if (status === "failed" || status === "expired") return "bad" as const;
   if (status === "refunded") return "warn" as const;
   return "neutral" as const;
-}
+};
 
-function outboxTone(status: Order["outboxEvents"][number]["status"]) {
+const outboxTone = (status: Order["outboxEvents"][number]["status"]) => {
   if (status === "sent") return "good" as const;
   if (status === "failed") return "bad" as const;
   if (status === "processing") return "warn" as const;
   return "neutral" as const;
-}
+};

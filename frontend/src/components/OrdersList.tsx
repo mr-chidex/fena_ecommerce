@@ -8,7 +8,7 @@ type Props = {
   isLoading: boolean;
 };
 
-export function OrdersList({ orders, isLoading }: Props) {
+export const OrdersList = ({ orders, isLoading }: Props) => {
   const selectedOrderId = useSession((state) => state.selectedOrderId);
   const selectOrder = useSession((state) => state.selectOrder);
 
@@ -60,11 +60,11 @@ export function OrdersList({ orders, isLoading }: Props) {
       </ul>
     </Panel>
   );
-}
+};
 
-function paymentTone(status: Order["paymentStatus"]) {
+const paymentTone = (status: Order["paymentStatus"]) => {
   if (status === "paid") return "good" as const;
   if (status === "failed" || status === "expired") return "bad" as const;
   if (status === "refunded") return "warn" as const;
   return "neutral" as const;
-}
+};
