@@ -1,6 +1,7 @@
 import { formatMinor } from "../lib/money";
 import { useSession } from "../stores/session";
 import type { Order } from "../types";
+import { Panel, SectionTitle, StatusPill } from "./ui";
 
 type Props = {
   orders: Order[];
@@ -12,15 +13,15 @@ export function OrdersList({ orders, isLoading }: Props) {
   const selectOrder = useSession((state) => state.selectOrder);
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Orders</h2>
-        <p className="mt-1 text-sm text-slate-600">Newest first. Select one for payment and refund actions.</p>
-      </div>
+    <Panel>
+      <SectionTitle
+        title="Orders"
+        description="Newest first. Open one to pay, refund, or inspect the outbox."
+      />
 
-      {isLoading ? <p className="text-sm text-slate-500">Loading orders…</p> : null}
+      {isLoading ? <p className="text-sm text-muted">Loading orders…</p> : null}
       {!isLoading && orders.length === 0 ? (
-        <p className="text-sm text-slate-500">No orders yet.</p>
+        <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">No orders yet.</p>
       ) : null}
 
       <ul className="space-y-2">
@@ -31,29 +32,39 @@ export function OrdersList({ orders, isLoading }: Props) {
               <button
                 type="button"
                 onClick={() => selectOrder(order.id)}
-                className={`w-full rounded-lg border px-4 py-3 text-left transition ${
+                className={`w-full rounded-2xl border px-4 py-3.5 text-left transition duration-200 ${
                   selected
-                    ? "border-slate-900 bg-slate-50"
-                    : "border-slate-200 bg-white hover:border-slate-400"
+                    ? "border-accent bg-accent-soft/60 shadow-sm"
+                    : "border-line bg-wash/40 hover:-translate-y-0.5 hover:border-ink/20 hover:bg-surface"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-medium text-slate-900">{order.customer.name}</p>
-                    <p className="mt-1 text-sm text-slate-500">{order.id.slice(0, 10)}…</p>
+                    <p className="font-semibold tracking-tight text-ink">{order.customer.name}</p>
+                    <p className="mt-1 text-xs text-muted">{order.id.slice(0, 10)}…</p>
                   </div>
-                  <p className="text-sm font-medium tabular-nums text-slate-900">
+                  <p className="text-sm font-semibold tabular-nums text-ink">
                     {formatMinor(order.totalMinor, order.currency)}
                   </p>
                 </div>
-                <p className="mt-2 text-sm text-slate-600">
-                  {order.orderStatus} · payment {order.paymentStatus}
-                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <StatusPill>{order.orderStatus}</StatusPill>
+                  <StatusPill tone={paymentTone(order.paymentStatus)}>
+                    payment {order.paymentStatus}
+                  </StatusPill>
+                </div>
               </button>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Panel>
   );
+}
+
+function paymentTone(status: Order["paymentStatus"]) {
+  if (status === "paid") return "good" as const;
+  if (status === "failed" || status === "expired") return "bad" as const;
+  if (status === "refunded") return "warn" as const;
+  return "neutral" as const;
 }

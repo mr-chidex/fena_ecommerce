@@ -6,6 +6,7 @@ import { previewOrder } from "../lib/pricing";
 import { useCart } from "../stores/cart";
 import { useSession } from "../stores/session";
 import type { Customer, Order, Product } from "../types";
+import { Button, FieldLabel, Panel, SectionTitle } from "./ui";
 
 type Props = {
   customer: Customer | null;
@@ -72,20 +73,20 @@ export function OrderBuilder({ customer, products }: Props) {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Order builder</h2>
-        <p className="mt-1 text-sm text-slate-600">Quantities, coupon, and live totals before create.</p>
-      </div>
+    <Panel>
+      <SectionTitle
+        title="Order builder"
+        description="Review quantities, apply a coupon, and confirm the live totals."
+      />
 
       {!customer ? (
-        <p className="text-sm text-slate-500">Select a customer to continue.</p>
+        <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">Select a customer to continue.</p>
       ) : (
-        <>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Coupon</span>
+        <div className="space-y-4">
+          <label className="block space-y-2">
+            <FieldLabel>Coupon</FieldLabel>
             <select
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2"
+              className="w-full rounded-xl border border-line bg-wash/50 px-3 py-2.5 text-sm outline-none transition focus:border-accent focus:bg-surface"
               value={selectedCouponCode ?? ""}
               onChange={(event) => selectCoupon(event.target.value || null)}
             >
@@ -101,11 +102,11 @@ export function OrderBuilder({ customer, products }: Props) {
           </label>
 
           {items.length === 0 ? (
-            <p className="text-sm text-slate-500">Add products from the catalog.</p>
+            <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">Add products from the catalog.</p>
           ) : preview ? (
-            <div className="space-y-2 text-sm">
+            <div className="space-y-3 rounded-2xl bg-wash/80 px-4 py-4 text-sm">
               {preview.lines.map((line) => (
-                <div key={line.productId} className="flex justify-between gap-3 text-slate-700">
+                <div key={line.productId} className="flex justify-between gap-3 text-ink/80">
                   <span>
                     {line.name} × {line.quantity}
                   </span>
@@ -114,7 +115,7 @@ export function OrderBuilder({ customer, products }: Props) {
                   </span>
                 </div>
               ))}
-              <div className="border-t border-slate-200 pt-2 space-y-1">
+              <div className="space-y-2 border-t border-line/80 pt-3">
                 <Row label="Subtotal" value={formatMinor(preview.subtotalMinor, customer.orderCurrency)} />
                 <Row label="Discount" value={formatMinor(preview.discountMinor, customer.orderCurrency)} />
                 <Row
@@ -129,30 +130,27 @@ export function OrderBuilder({ customer, products }: Props) {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-amber-700">
+            <p className="rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
               One or more selected products have no price in {customer.orderCurrency}.
             </p>
           )}
 
-          <button
-            type="button"
-            disabled={busy || !preview}
-            onClick={() => void createOrder()}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40"
-          >
+          <Button className="w-full py-3" disabled={busy || !preview} onClick={() => void createOrder()}>
             {busy ? "Creating…" : "Create order"}
-          </button>
-        </>
+          </Button>
+        </div>
       )}
 
-      {message ? <p className="text-sm text-slate-600">{message}</p> : null}
-    </section>
+      {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
+    </Panel>
   );
 }
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-3 ${strong ? "font-semibold text-slate-900" : "text-slate-600"}`}>
+    <div
+      className={`flex justify-between gap-3 ${strong ? "text-base font-semibold text-ink" : "text-muted"}`}
+    >
       <span>{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>

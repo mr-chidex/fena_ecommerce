@@ -3,6 +3,7 @@ import { mutate } from "swr";
 import { patchSettings, useSettings } from "../hooks/useSettings";
 import { getApiUrl } from "../lib/api";
 import { useSession } from "../stores/session";
+import { FieldLabel, Panel, SectionTitle } from "./ui";
 
 export function EmailSettings() {
   useSettings();
@@ -36,17 +37,16 @@ export function EmailSettings() {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Email simulation</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Controls the outbox worker. Payment stays paid even when delivery fails.
-        </p>
-      </div>
+    <Panel>
+      <SectionTitle
+        title="Email simulation"
+        description="Drive the outbox worker. Payment stays paid even when delivery fails."
+      />
 
-      <label className="flex items-center gap-3 text-sm text-slate-800">
+      <label className="flex items-center gap-3 rounded-2xl bg-wash/80 px-4 py-3 text-sm text-ink">
         <input
           type="checkbox"
+          className="size-4 accent-accent"
           checked={emailForceFail}
           disabled={busy}
           onChange={(event) => void save({ emailForceFail: event.target.checked })}
@@ -54,10 +54,8 @@ export function EmailSettings() {
         Force confirmation email failure
       </label>
 
-      <label className="block text-sm">
-        <span className="font-medium text-slate-700">
-          Failure rate ({Math.round(emailFailureRate * 100)}%)
-        </span>
+      <label className="mt-3 block space-y-2">
+        <FieldLabel>Failure rate ({Math.round(emailFailureRate * 100)}%)</FieldLabel>
         <input
           type="range"
           min={0}
@@ -71,11 +69,11 @@ export function EmailSettings() {
           onTouchEnd={(event) =>
             void save({ emailFailureRate: Number((event.target as HTMLInputElement).value) / 100 })
           }
-          className="mt-2 w-full"
+          className="w-full accent-accent disabled:opacity-40"
         />
       </label>
 
-      {message ? <p className="text-sm text-slate-600">{message}</p> : null}
-    </section>
+      {message ? <p className="mt-3 text-sm text-muted">{message}</p> : null}
+    </Panel>
   );
 }

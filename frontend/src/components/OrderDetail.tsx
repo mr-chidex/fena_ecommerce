@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { mutate } from "swr";
 import { useOrder } from "../hooks/useOrders";
 import { useNow } from "../hooks/useNow";
@@ -6,6 +6,7 @@ import { ApiError, getApiUrl, sendJson } from "../lib/api";
 import { formatMinor } from "../lib/money";
 import { formatCountdown } from "../lib/time";
 import type { Order } from "../types";
+import { Button, Panel, SectionTitle, StatusPill } from "./ui";
 
 type Props = {
   orderId: string | null;
@@ -19,21 +20,25 @@ export function OrderDetail({ orderId }: Props) {
 
   if (!orderId) {
     return (
-      <section className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-500">
+      <Panel className="border-dashed bg-surface/70 text-sm text-muted">
         Select an order to view payment, refund, expiry, and email outbox status.
-      </section>
+      </Panel>
     );
   }
 
   if (isLoading && !order) {
-    return <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">Loading order…</section>;
+    return (
+      <Panel>
+        <p className="text-sm text-muted">Loading order…</p>
+      </Panel>
+    );
   }
 
   if (error || !order) {
     return (
-      <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-rose-700">
-        Could not load this order.
-      </section>
+      <Panel>
+        <p className="text-sm text-danger">Could not load this order.</p>
+      </Panel>
     );
   }
 
@@ -51,8 +56,16 @@ export function OrderDetail({ orderId }: Props) {
       const updated = await sendJson<Order>(`${getApiUrl()}/api/orders/${current.id}/pay`, "POST", {
         outcome,
       });
-      await Promise.all([mutateOrder(updated, false), mutate(`${getApiUrl()}/api/orders`), mutate(`${getApiUrl()}/api/customers`)]);
-      setMessage(outcome === "SUCCESS" ? "Payment succeeded." : "Payment failed. Order stays open until expiry.");
+      await Promise.all([
+        mutateOrder(updated, false),
+        mutate(`${getApiUrl()}/api/orders`),
+        mutate(`${getApiUrl()}/api/customers`),
+      ]);
+      setMessage(
+        outcome === "SUCCESS"
+          ? "Payment succeeded."
+          : "Payment failed. Order stays open until expiry.",
+      );
     } catch (err) {
       setMessage(err instanceof ApiError ? err.body.error : "Payment request failed.");
     } finally {
@@ -79,17 +92,19 @@ export function OrderDetail({ orderId }: Props) {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Order detail</h2>
-        <p className="mt-1 break-all text-sm text-slate-500">{current.id}</p>
+    <Panel>
+      <SectionTitle title="Order detail" description={current.id} />
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        <StatusPill>{current.orderStatus}</StatusPill>
+        <StatusPill tone={paymentTone(current.paymentStatus)}>
+          payment {current.paymentStatus}
+        </StatusPill>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 text-sm">
+      <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-wash/80 p-4 text-sm">
         <Item label="Customer" value={current.customer.name} />
         <Item label="Email" value={current.customer.email} />
-        <Item label="Order status" value={current.orderStatus} />
-        <Item label="Payment status" value={current.paymentStatus} />
         <Item label="Country" value={current.deliveryCountry} />
         <Item label="Currency" value={current.currency} />
         <Item label="Subtotal" value={formatMinor(current.subtotalMinor, current.currency)} />
@@ -99,58 +114,55 @@ export function OrderDetail({ orderId }: Props) {
       </dl>
 
       {countdown ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
           Payment window: <span className="font-semibold tabular-nums">{countdown}</span>
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button
+          variant="success"
           disabled={!awaitingPayment || busy !== null}
           onClick={() => void pay("SUCCESS")}
-          className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
           {busy === "pay-success" ? "Paying…" : "Simulate success"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="danger"
           disabled={!awaitingPayment || busy !== null}
           onClick={() => void pay("FAILURE")}
-          className="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
           {busy === "pay-failure" ? "Sending…" : "Simulate failure"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
           disabled={!canRefund || busy !== null}
           onClick={() => void refund()}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 disabled:opacity-40"
         >
           {busy === "refund" ? "Refunding…" : "Full refund"}
-        </button>
+        </Button>
       </div>
 
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900">Items</h3>
-        <ul className="mt-2 space-y-1 text-sm text-slate-700">
+      <DetailBlock title="Items">
+        <ul className="space-y-2">
           {current.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-3">
               <span>
                 {item.productName} × {item.quantity}
               </span>
-              <span className="tabular-nums">{formatMinor(item.lineTotalMinor, current.currency)}</span>
+              <span className="tabular-nums">
+                {formatMinor(item.lineTotalMinor, current.currency)}
+              </span>
             </li>
           ))}
         </ul>
-      </div>
+      </DetailBlock>
 
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900">Payment attempts</h3>
+      <DetailBlock title="Payment attempts">
         {current.paymentAttempts.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">None yet.</p>
+          <p className="text-muted">None yet.</p>
         ) : (
-          <ul className="mt-2 space-y-1 text-sm text-slate-700">
+          <ul className="space-y-2">
             {current.paymentAttempts.map((attempt) => (
               <li key={attempt.id}>
                 {attempt.outcome} · {formatMinor(attempt.amountMinor, current.currency)}
@@ -158,22 +170,22 @@ export function OrderDetail({ orderId }: Props) {
             ))}
           </ul>
         )}
-      </div>
+      </DetailBlock>
 
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900">Email outbox</h3>
+      <DetailBlock title="Email outbox">
         {current.outboxEvents.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No confirmation events yet.</p>
+          <p className="text-muted">No confirmation events yet.</p>
         ) : (
-          <ul className="mt-2 space-y-2 text-sm text-slate-700">
+          <ul className="space-y-2">
             {current.outboxEvents.map((event) => (
-              <li key={event.id} className="rounded border border-slate-200 px-3 py-2">
-                <p>
-                  {event.status} · attempts {event.attempts}
-                </p>
-                {event.lastError ? <p className="mt-1 text-rose-700">{event.lastError}</p> : null}
+              <li key={event.id} className="rounded-xl border border-line bg-surface px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusPill tone={outboxTone(event.status)}>{event.status}</StatusPill>
+                  <span className="text-muted">attempts {event.attempts}</span>
+                </div>
+                {event.lastError ? <p className="mt-2 text-danger">{event.lastError}</p> : null}
                 {event.status === "pending" ? (
-                  <p className="mt-1 text-slate-500">
+                  <p className="mt-2 text-muted">
                     Next try {new Date(event.availableAt).toLocaleTimeString()}
                   </p>
                 ) : null}
@@ -181,18 +193,41 @@ export function OrderDetail({ orderId }: Props) {
             ))}
           </ul>
         )}
-      </div>
+      </DetailBlock>
 
-      {message ? <p className="text-sm text-slate-600">{message}</p> : null}
-    </section>
+      {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
+    </Panel>
+  );
+}
+
+function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-5">
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      <div className="mt-2 text-sm text-ink/80">{children}</div>
+    </div>
   );
 }
 
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="mt-0.5 break-all font-medium text-slate-900">{value}</dd>
+      <dt className="text-muted">{label}</dt>
+      <dd className="mt-0.5 break-all font-medium text-ink">{value}</dd>
     </div>
   );
+}
+
+function paymentTone(status: Order["paymentStatus"]) {
+  if (status === "paid") return "good" as const;
+  if (status === "failed" || status === "expired") return "bad" as const;
+  if (status === "refunded") return "warn" as const;
+  return "neutral" as const;
+}
+
+function outboxTone(status: Order["outboxEvents"][number]["status"]) {
+  if (status === "sent") return "good" as const;
+  if (status === "failed") return "bad" as const;
+  if (status === "processing") return "warn" as const;
+  return "neutral" as const;
 }
