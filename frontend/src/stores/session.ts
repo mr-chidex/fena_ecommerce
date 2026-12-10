@@ -23,6 +23,7 @@ export const useSession = create<SessionState>((set) => ({
     set({
       selectedCustomerId: customerId,
       selectedCouponCode: null,
+      selectedOrderId: null,
     });
   },
   selectCoupon(code) {

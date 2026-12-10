@@ -31,9 +31,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background:
-    radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 34%),
-    linear-gradient(180deg, #eef3f6 0%, var(--wash) 42%, #eef2f4 100%);
+  background: linear-gradient(180deg, #eef3f6 0%, var(--wash) 100%);
   color: var(--ink);
   font-family: var(--font-sans);
 }
@@ -46,19 +44,4 @@ select {
 
 button:not(:disabled) {
   cursor: pointer;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.rise-in {
-  animation: rise-in 320ms ease-out both;
 }

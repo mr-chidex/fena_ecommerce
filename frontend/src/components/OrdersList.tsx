@@ -1,14 +1,15 @@
 import { formatMinor } from "../lib/money";
 import { useSession } from "../stores/session";
-import type { Order } from "../types";
-import { Panel, SectionTitle, StatusPill } from "./ui";
+import type { Customer, Order } from "../types";
+import { EmptyNote, Panel, SectionTitle, Skeleton, StatusPill } from "./ui";
 
 type Props = {
+  customer: Customer | null;
   orders: Order[];
   isLoading: boolean;
 };
 
-export const OrdersList = ({ orders, isLoading }: Props) => {
+export const OrdersList = ({ customer, orders, isLoading }: Props) => {
   const selectedOrderId = useSession((state) => state.selectedOrderId);
   const selectOrder = useSession((state) => state.selectOrder);
 
@@ -16,51 +17,82 @@ export const OrdersList = ({ orders, isLoading }: Props) => {
     <Panel>
       <SectionTitle
         title="Orders"
-        description="Newest first. Open one to pay, refund, or inspect the outbox."
+        description={
+          customer
+            ? `Orders for ${customer.name}. Select one to pay, refund, or inspect the outbox.`
+            : "Select a customer to see and act on their orders."
+        }
       />
 
-      {isLoading ? <p className="text-sm text-muted">Loading orders…</p> : null}
-      {!isLoading && orders.length === 0 ? (
-        <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">No orders yet.</p>
-      ) : null}
-
-      <ul className="space-y-2">
-        {orders.map((order) => {
-          const selected = order.id === selectedOrderId;
-          return (
-            <li key={order.id}>
-              <button
-                type="button"
-                onClick={() => selectOrder(order.id)}
-                className={`w-full rounded-2xl border px-4 py-3.5 text-left transition duration-200 ${
-                  selected
-                    ? "border-accent bg-accent-soft/60 shadow-sm"
-                    : "border-line bg-wash/40 hover:-translate-y-0.5 hover:border-ink/20 hover:bg-surface"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold tracking-tight text-ink">{order.customer.name}</p>
-                    <p className="mt-1 text-xs text-muted">{order.id.slice(0, 10)}…</p>
+      {!customer ? (
+        <EmptyNote>Choose a customer in step 1 to unlock this panel.</EmptyNote>
+      ) : isLoading ? (
+        <ul className="space-y-1.5" aria-busy="true" aria-label="Loading orders">
+          {Array.from({ length: 3 }, (_, index) => (
+            <OrderRowSkeleton key={index} />
+          ))}
+        </ul>
+      ) : orders.length === 0 ? (
+        <EmptyNote>No orders for this customer yet — create one on the left.</EmptyNote>
+      ) : (
+        <ul className="space-y-1.5">
+          {orders.map((order) => {
+            const selected = order.id === selectedOrderId;
+            return (
+              <li key={order.id}>
+                <button
+                  type="button"
+                  onClick={() => selectOrder(order.id)}
+                  className={`w-full rounded-lg border px-3.5 py-3 text-left transition ${
+                    selected
+                      ? "border-accent bg-accent-soft/50"
+                      : "border-line bg-wash/30 hover:border-ink/20 hover:bg-surface"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold tracking-tight text-ink">
+                        {order.id.slice(0, 10)}…
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {new Date(order.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-sm font-semibold tabular-nums text-ink">
+                      {formatMinor(order.totalMinor, order.currency)}
+                    </p>
                   </div>
-                  <p className="text-sm font-semibold tabular-nums text-ink">
-                    {formatMinor(order.totalMinor, order.currency)}
-                  </p>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <StatusPill>{order.orderStatus}</StatusPill>
-                  <StatusPill tone={paymentTone(order.paymentStatus)}>
-                    payment {order.paymentStatus}
-                  </StatusPill>
-                </div>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <StatusPill>{order.orderStatus}</StatusPill>
+                    <StatusPill tone={paymentTone(order.paymentStatus)}>
+                      payment {order.paymentStatus}
+                    </StatusPill>
+                  </div>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Panel>
   );
 };
+
+const OrderRowSkeleton = () => (
+  <li className="rounded-lg border border-line bg-wash/30 px-3.5 py-3">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 space-y-1.5">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-3 w-32" />
+      </div>
+      <Skeleton className="h-4 w-14" />
+    </div>
+    <div className="mt-2.5 flex gap-1.5">
+      <Skeleton className="h-5 w-16 rounded-md" />
+      <Skeleton className="h-5 w-24 rounded-md" />
+    </div>
+  </li>
+);
 
 const paymentTone = (status: Order["paymentStatus"]) => {
   if (status === "paid") return "good" as const;

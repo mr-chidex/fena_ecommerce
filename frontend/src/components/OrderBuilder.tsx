@@ -6,7 +6,7 @@ import { previewOrder } from "../lib/pricing";
 import { useCart } from "../stores/cart";
 import { useSession } from "../stores/session";
 import type { Customer, Order, Product } from "../types";
-import { Button, FieldLabel, Panel, SectionTitle } from "./ui";
+import { Button, EmptyNote, FieldLabel, Panel, SectionTitle } from "./ui";
 
 type Props = {
   customer: Customer | null;
@@ -64,7 +64,7 @@ export const OrderBuilder = ({ customer, products }: Props) => {
         mutate(`${getApiUrl()}/api/products`),
         mutate(`${getApiUrl()}/api/customers`),
       ]);
-      setMessage(`Order ${order.id.slice(0, 8)} created.`);
+      setMessage(`Order created — open it on the right to pay or refund.`);
     } catch (error) {
       setMessage(error instanceof ApiError ? error.body.error : "Could not create order.");
     } finally {
@@ -75,18 +75,28 @@ export const OrderBuilder = ({ customer, products }: Props) => {
   return (
     <Panel>
       <SectionTitle
-        title="Order builder"
-        description="Review quantities, apply a coupon, and confirm the live totals."
+        step={3}
+        title="Review & create"
+        description="Apply a coupon if needed, check totals, then create the order."
       />
 
       {!customer ? (
-        <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">Select a customer to continue.</p>
+        <EmptyNote>Select a customer before checkout.</EmptyNote>
       ) : (
         <div className="space-y-4">
+          <div className="rounded-lg border border-line bg-wash/60 px-3.5 py-2.5 text-sm">
+            <span className="text-muted">Checkout as </span>
+            <span className="font-medium text-ink">{customer.name}</span>
+            <span className="text-muted">
+              {" "}
+              · {customer.deliveryCountry} · {customer.orderCurrency}
+            </span>
+          </div>
+
           <label className="block space-y-2">
             <FieldLabel>Coupon</FieldLabel>
             <select
-              className="w-full rounded-xl border border-line bg-wash/50 px-3 py-2.5 text-sm outline-none transition focus:border-accent focus:bg-surface"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-accent"
               value={selectedCouponCode ?? ""}
               onChange={(event) => selectCoupon(event.target.value || null)}
             >
@@ -102,9 +112,9 @@ export const OrderBuilder = ({ customer, products }: Props) => {
           </label>
 
           {items.length === 0 ? (
-            <p className="rounded-2xl bg-wash px-4 py-3 text-sm text-muted">Add products from the catalog.</p>
+            <EmptyNote>Add at least one product in step 2.</EmptyNote>
           ) : preview ? (
-            <div className="space-y-3 rounded-2xl bg-wash/80 px-4 py-4 text-sm">
+            <div className="space-y-2.5 rounded-lg border border-line bg-wash/50 px-3.5 py-3.5 text-sm">
               {preview.lines.map((line) => (
                 <div key={line.productId} className="flex justify-between gap-3 text-ink/80">
                   <span>
@@ -115,7 +125,7 @@ export const OrderBuilder = ({ customer, products }: Props) => {
                   </span>
                 </div>
               ))}
-              <div className="space-y-2 border-t border-line/80 pt-3">
+              <div className="space-y-2 border-t border-line pt-3">
                 <Row label="Subtotal" value={formatMinor(preview.subtotalMinor, customer.orderCurrency)} />
                 <Row label="Discount" value={formatMinor(preview.discountMinor, customer.orderCurrency)} />
                 <Row
@@ -130,18 +140,18 @@ export const OrderBuilder = ({ customer, products }: Props) => {
               </div>
             </div>
           ) : (
-            <p className="rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
+            <p className="rounded-lg bg-warn-soft px-3.5 py-3 text-sm text-warn">
               One or more selected products have no price in {customer.orderCurrency}.
             </p>
           )}
 
-          <Button className="w-full py-3" disabled={busy || !preview} onClick={() => void createOrder()}>
+          <Button className="w-full py-2.5" disabled={busy || !preview} onClick={() => void createOrder()}>
             {busy ? "Creating…" : "Create order"}
           </Button>
         </div>
       )}
 
-      {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
+      {message ? <p className="mt-3 text-sm text-muted">{message}</p> : null}
     </Panel>
   );
 };
